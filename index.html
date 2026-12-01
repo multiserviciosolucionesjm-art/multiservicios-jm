@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiservicios y Soluciones JM - Sistema Inteligente 24/7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-bubble-client { background-color: #dcf8c6; border-radius: 12px 12px 0 12px; }
+        .chat-bubble-agent { background-color: #ffffff; border-radius: 12px 12px 12px 0; }
+        .badge-pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- BARRA SUPERIOR DE NAVEGACIÓN -->
+    <header class="bg-sky-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-cyan-500 flex items-center justify-center font-bold text-xl shadow">
+                    JM
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Multiservicios y Soluciones JM</h1>
+                    <p class="text-xs text-sky-200">Aires Acondicionados • Sistema Multi-Agente Cloud 24/7</p>
+                </div>
+            </div>
+
+            <!-- NAVEGACIÓN DE PESTAÑAS -->
+            <div class="flex space-x-2 mt-2 sm:mt-0">
+                <button onclick="switchTab('tab-chat')" id="btn-tab-chat" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-sky-900 shadow">
+                    <i class="fa-solid fa-comments mr-1"></i> Chat y Agentes
+                </button>
+                <button onclick="switchTab('tab-crm')" id="btn-tab-crm" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-sky-800 transition">
+                    <i class="fa-solid fa-address-book mr-1"></i> Base CRM Leads
+                </button>
+                <button onclick="switchTab('tab-cloud')" id="btn-tab-cloud" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-sky-100 hover:bg-sky-800 transition">
+                    <i class="fa-solid fa-cloud mr-1"></i> Despliegue Nube 24/7
+                </button>
+            </div>
+
+            <!-- CANALES OFICIALES DE LA EMPRESA -->
+            <div class="flex items-center space-x-2 mt-2 lg:mt-0">
+                <a href="https://wa.me/5804242092923" target="_blank" title="WhatsApp Oficial: 5804242092923" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center transition shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-sm mr-1.5"></i> 0424-2092923
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=61596736514299" target="_blank" title="Página Oficial de Facebook" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center transition shadow-sm">
+                    <i class="fa-brands fa-facebook-f text-xs mr-1.5"></i> Facebook
+                </a>
+                <a href="https://www.instagram.com/multiserviciosysolucionesjm/" target="_blank" title="Instagram Oficial: @multiserviciosysolucionesjm" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white text-xs font-semibold flex items-center transition shadow-sm">
+                    <i class="fa-brands fa-instagram text-xs mr-1.5"></i> Instagram
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4">
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 1: SIMULADOR DE CHAT Y MULTI-AGENTE -->
+        <!-- ========================================== -->
+        <div id="tab-chat" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- COLUMNA IZQUIERDA: SIMULADOR DE CHAT -->
+            <div class="lg:col-span-7 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden h-[750px]">
+                
+                <!-- ENCABEZADO DEL CHAT -->
+                <div class="bg-slate-800 text-white px-5 py-3 flex items-center justify-between border-b border-slate-700">
+                    <div class="flex items-center space-x-3">
+                        <div id="avatar-container" class="relative">
+                            <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white shadow">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-400 border-2 border-slate-800 rounded-full"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span id="agent-display-name" class="font-bold text-sm">Agente Centralizador</span>
+                                <span id="agent-badge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-700 text-emerald-100 font-medium">Filtro & Captura</span>
+                            </div>
+                            <p class="text-xs text-slate-300">En línea • Atención automática 24/7</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button onclick="resetChat()" title="Reiniciar conversación" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-600 transition flex items-center">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Reiniciar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- INDICADOR DEL FLUJO DE AGENTES -->
+                <div class="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center justify-between text-xs text-slate-600">
+                    <div class="flex items-center space-x-1">
+                        <span class="font-semibold text-slate-700">Flujo activo:</span>
+                        <span id="step-centralizer" class="font-bold text-sky-700">1. Centralizador</span>
+                        <i class="fa-solid fa-arrow-right text-slate-400 text-[10px]"></i>
+                        <span id="step-crm" class="text-slate-400">2. CRM Ficha</span>
+                        <i class="fa-solid fa-arrow-right text-slate-400 text-[10px]"></i>
+                        <span id="step-jose" class="text-slate-400">3. José Agendamiento</span>
+                    </div>
+                    <span class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">
+                        Regla: Sin ¿ ni ¡ • 10$ descontables
+                    </span>
+                </div>
+
+                <!-- CUERPO DE MENSAJES -->
+                <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#ece5dd]">
+                    <!-- Mensaje inicial de ejemplo -->
+                    <div class="flex justify-start">
+                        <div class="chat-bubble-agent shadow px-4 py-2.5 max-w-[85%] text-slate-800 text-sm">
+                            <div class="text-[11px] font-bold text-sky-700 mb-0.5">Agente Centralizador</div>
+                            Hola, bienvenido a Multiservicios y soluciones JM. Qué servicio de aire acondicionado necesitas hoy?
+                            <div class="text-[10px] text-slate-400 text-right mt-1">12:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTONES DE PRUEBA RÁPIDA -->
+                <div class="bg-slate-100 p-2 border-t border-slate-200 flex flex-wrap gap-1.5 text-xs">
+                    <span class="text-slate-500 font-semibold text-[11px] self-center mr-1">Pruebas rápidas:</span>
+                    <button onclick="sendQuickMessage('Hola, necesito reparar un aire split que no enfría')" class="bg-white hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border text-[11px]">
+                        1. "Reparar split"
+                    </button>
+                    <button onclick="sendQuickMessage('Me llamo Carlos Mendoza, 04141234567, carlos@gmail.com, Urb Los Palos Grandes Calle 2')" class="bg-white hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border text-[11px]">
+                        2. "Dar datos completos"
+                    </button>
+                    <button onclick="sendQuickMessage('Si, los datos estan correctos')" class="bg-white hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border text-[11px]">
+                        3. "Confirmar datos"
+                    </button>
+                    <button onclick="sendQuickMessage('Cuánto cuesta la revisión técnica?')" class="bg-white hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border text-[11px]">
+                        4. "Objeción 10$"
+                    </button>
+                    <button onclick="sendQuickMessage('Prefiero el turno de la tarde para el viernes')" class="bg-white hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border text-[11px]">
+                        5. "Agendar turno tarde"
+                    </button>
+                </div>
+
+                <!-- CAMPO DE ENTRADA -->
+                <form id="chat-form" onsubmit="handleChatSubmit(event)" class="bg-white p-3 border-t border-slate-200 flex items-center space-x-2">
+                    <input type="text" id="chat-input" placeholder="Escribe un mensaje como cliente..." class="flex-1 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" autocomplete="off" />
+                    <button type="submit" id="btn-send" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-5 py-2.5 text-sm font-semibold transition flex items-center shadow">
+                        <span>Enviar</span>
+                        <i class="fa-solid fa-paper-plane ml-2"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- COLUMNA DERECHA: AUDITORÍA EN VIVO Y FICHA CRM CONSOLIDADA -->
+            <div class="lg:col-span-5 flex flex-col space-y-4 h-[750px] overflow-y-auto">
+                
+                <!-- TARJETA 1: FICHA CRM CONSOLIDADA EN TIEMPO REAL -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                    <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-clipboard-user text-sky-600 text-lg"></i>
+                            <h3 class="font-bold text-sm text-slate-800">Ficha CRM Consolidada (Salida)</h3>
+                        </div>
+                        <span id="crm-status-pill" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                            Esperando datos
+                        </span>
+                    </div>
+
+                    <div id="crm-box" class="bg-slate-900 text-emerald-400 p-3.5 rounded-xl text-xs font-mono whitespace-pre-wrap leading-relaxed border border-slate-800 select-all overflow-x-auto min-h-[190px]">
+- Cliente: Esperando identificación...
+- Teléfono/WhatsApp: Pendiente
+- Correo: Pendiente
+- Dirección del servicio: Pendiente
+- Servicio / Requerimiento: Pendiente
+- Fecha del servicio: Pendiente por agendar con José
+- Hora del servicio: Pendiente por agendar con José
+- Reporte de José: En espera de visita técnica
+- Estatus del lead/servicio: En proceso de captura
+                    </div>
+                </div>
+
+                <!-- TARJETA 2: TRAZABILIDAD INTERNA ENTRE AGENTES -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex-1 flex flex-col">
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-network-wired text-purple-600"></i>
+                            <h3 class="font-bold text-sm text-slate-800">Mensajes Internos entre Agentes</h3>
+                        </div>
+                        <span class="text-[11px] text-slate-400">Auditoría 24/7</span>
+                    </div>
+
+                    <p class="text-xs text-slate-500 mb-3">
+                        Aquí verás cómo el <strong>Centralizador</strong> emite el bloque estructurado hacia el <strong>CRM</strong> y pasa el caso a <strong>José</strong>.
+                    </p>
+
+                    <div id="events-container" class="space-y-2.5 overflow-y-auto flex-1 pr-1 text-xs">
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-600">
+                            <span class="font-semibold text-sky-700">Sistema:</span> Esperando inicio de conversación para captar datos del cliente...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 2: PANEL DE CONTROL DE LEADS CRM -->
+        <!-- ========================================== -->
+        <div id="tab-crm" class="hidden space-y-6">
+            
+            <!-- TARJETAS DE ESTADÍSTICAS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">Total Registros</div>
+                    <div id="stat-total" class="text-2xl font-bold text-slate-800 mt-1">0</div>
+                    <div class="text-[11px] text-sky-600 mt-1"><i class="fa-solid fa-users"></i> En base de datos</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">Nuevos Calificados</div>
+                    <div id="stat-calificados" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+                    <div class="text-[11px] text-blue-500 mt-1"><i class="fa-solid fa-user-check"></i> Pasados por Centralizador</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">Visitas Agendadas</div>
+                    <div id="stat-agendados" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+                    <div class="text-[11px] text-emerald-600 mt-1"><i class="fa-solid fa-calendar-check"></i> Con fecha/hora de José</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">En Proceso / Visita</div>
+                    <div id="stat-en-proceso" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+                    <div class="text-[11px] text-amber-600 mt-1"><i class="fa-solid fa-wrench"></i> Técnicos en calle</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">Tasa de Agendamiento</div>
+                    <div id="stat-tasa" class="text-2xl font-bold text-purple-600 mt-1">0%</div>
+                    <div class="text-[11px] text-purple-600 mt-1"><i class="fa-solid fa-chart-line"></i> Conversión de ventas</div>
+                </div>
+            </div>
+
+            <!-- TABLA DE LEADS CON FILTRO Y EXPORTACIÓN -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+                    <div class="flex items-center space-x-2 flex-1 min-w-[240px]">
+                        <div class="relative flex-1">
+                            <input type="text" id="crm-search-input" onkeyup="loadLeads()" placeholder="Buscar por cliente, teléfono o correo..." class="w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                            <i class="fa-solid fa-search absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                        <select id="crm-filter-status" onchange="loadLeads()" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                            <option value="">Todos los estatus</option>
+                            <option value="Nuevo calificado">Nuevo calificado</option>
+                            <option value="Agendado">Agendado</option>
+                            <option value="En proceso">En proceso</option>
+                            <option value="Completado">Completado</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <a href="/api/leads/export/csv" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow flex items-center">
+                            <i class="fa-solid fa-file-excel mr-1.5"></i> Exportar CSV / Excel
+                        </a>
+                        <button onclick="loadLeads()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-3 py-2 rounded-lg transition">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200 text-[10px]">
+                            <tr>
+                                <th class="p-3">ID</th>
+                                <th class="p-3">Cliente</th>
+                                <th class="p-3">Teléfono / WhatsApp</th>
+                                <th class="p-3">Correo</th>
+                                <th class="p-3">Dirección del Servicio</th>
+                                <th class="p-3">Servicio Solicitado</th>
+                                <th class="p-3">Fecha y Turno</th>
+                                <th class="p-3">Reporte de José</th>
+                                <th class="p-3">Estatus</th>
+                                <th class="p-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-table-body" class="divide-y divide-slate-200 font-normal">
+                            <tr>
+                                <td colspan="10" class="p-4 text-center text-slate-400">Cargando base de datos del CRM...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 3: GUÍA DE DESPLIEGUE EN LA NUBE 24/7 -->
+        <!-- ========================================== -->
+        <div id="tab-cloud" class="hidden space-y-6">
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="flex items-center space-x-3 pb-4 border-b border-slate-200 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Arquitectura de Operación 24 Horas en la Nube</h2>
+                        <p class="text-xs text-slate-500">Multiservicios y Soluciones JM • Alta Disponibilidad y Respaldo Continuo</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    
+                    <!-- PASO 1 -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-7 h-7 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center text-xs mb-2">1</div>
+                            <h3 class="font-bold text-xs text-slate-800 mb-1">Nube 24/7 (Railway / Render)</h3>
+                            <p class="text-[11px] text-slate-600 leading-relaxed mb-2">
+                                Despliega el repositorio con 1 solo clic. SSL gratis y reinicio continuo.
+                            </p>
+                        </div>
+                        <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded text-center">
+                            Activo 24/7
+                        </span>
+                    </div>
+
+                    <!-- PASO 2: WHATSAPP -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-xs mb-2"><i class="fa-brands fa-whatsapp"></i></div>
+                            <h3 class="font-bold text-xs text-slate-800 mb-1">WhatsApp Cloud API</h3>
+                            <p class="text-[11px] text-slate-600 mb-2">
+                                Número: <a href="https://wa.me/5804242092923" target="_blank" class="font-bold text-emerald-700 hover:underline">5804242092923</a>
+                            </p>
+                            <div class="bg-white p-2 rounded border text-[10px] font-mono text-slate-700 space-y-1 mb-2">
+                                <div><strong>URL:</strong> /api/webhook/whatsapp</div>
+                                <div><strong>Token:</strong> multiservicios_webhook_verify_token_2026</div>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/5804242092923" target="_blank" class="text-[10px] font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-2 py-0.5 rounded text-center transition">
+                            Abrir WhatsApp Oficial <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+                        </a>
+                    </div>
+
+                    <!-- PASO 3: FACEBOOK MESSENGER -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs mb-2"><i class="fa-brands fa-facebook-messenger"></i></div>
+                            <h3 class="font-bold text-xs text-slate-800 mb-1">Facebook Messenger</h3>
+                            <p class="text-[11px] text-slate-600 mb-2 truncate">
+                                Página: <a href="https://www.facebook.com/profile.php?id=61596736514299" target="_blank" class="font-bold text-blue-700 hover:underline">ID: 61596736514299</a>
+                            </p>
+                            <div class="bg-white p-2 rounded border text-[10px] font-mono text-slate-700 space-y-1 mb-2">
+                                <div><strong>URL:</strong> /api/webhook/facebook</div>
+                                <div><strong>Token:</strong> multiservicios_webhook_verify_token_2026</div>
+                            </div>
+                        </div>
+                        <a href="https://www.facebook.com/profile.php?id=61596736514299" target="_blank" class="text-[10px] font-semibold text-blue-800 bg-blue-100 hover:bg-blue-200 px-2 py-0.5 rounded text-center transition">
+                            Ver Página de Facebook <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+                        </a>
+                    </div>
+
+                    <!-- PASO 4: INSTAGRAM DIRECT -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-7 h-7 rounded-full bg-pink-600 text-white font-bold flex items-center justify-center text-xs mb-2"><i class="fa-brands fa-instagram"></i></div>
+                            <h3 class="font-bold text-xs text-slate-800 mb-1">Instagram Direct (DMs)</h3>
+                            <p class="text-[11px] text-slate-600 mb-2 truncate">
+                                Perfil: <a href="https://www.instagram.com/multiserviciosysolucionesjm/" target="_blank" class="font-bold text-pink-700 hover:underline">@multiserviciosysolucionesjm</a>
+                            </p>
+                            <div class="bg-white p-2 rounded border text-[10px] font-mono text-slate-700 space-y-1 mb-2">
+                                <div><strong>URL:</strong> /api/webhook/instagram</div>
+                                <div><strong>Token:</strong> multiservicios_webhook_verify_token_2026</div>
+                            </div>
+                        </div>
+                        <a href="https://www.instagram.com/multiserviciosysolucionesjm/" target="_blank" class="text-[10px] font-semibold text-pink-800 bg-pink-100 hover:bg-pink-200 px-2 py-0.5 rounded text-center transition">
+                            Ver Perfil de Instagram <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- DETALLE DE VARIABLES DE ENTORNO -->
+                <div class="mt-8 border-t border-slate-200 pt-6">
+                    <h3 class="font-bold text-sm text-slate-800 mb-3">Variables de Entorno Necesarias (.env)</h3>
+                    <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+PORT=8000
+HOST=0.0.0.0
+# Proveedor de Inteligencia Artificial (mock, gemini, openai, groq)
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=tu_api_key_de_gemini
+GEMINI_MODEL=gemini-2.0-flash
+
+# Base de datos persistente (SQLite local o PostgreSQL en la nube)
+DATABASE_URL=sqlite:///./crm_multiservicios.db
+
+# WhatsApp Cloud API (Meta Developers)
+WHATSAPP_VERIFY_TOKEN=multiservicios_webhook_verify_token_2026
+WHATSAPP_ACCESS_TOKEN=tu_token_de_meta
+WHATSAPP_PHONE_NUMBER_ID=tu_phone_number_id
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-500">
+        Multiservicios y Soluciones JM • Instalación, Mantenimiento y Reparación de Aires Acondicionados • Sistema Multi-Agente 2026
+    </footer>
+
+    <!-- SCRIPT DE INTERACCIÓN CLIENTE -->
+    <script>
+        let currentSessionId = 'session_' + Math.random().toString(36).substring(2, 10);
+        let currentAgent = 'centralizer';
+
+        function switchTab(tabId) {
+            document.getElementById('tab-chat').classList.add('hidden');
+            document.getElementById('tab-crm').classList.add('hidden');
+            document.getElementById('tab-cloud').classList.add('hidden');
+
+            document.getElementById('btn-tab-chat').className = 'px-4 py-2 rounded-lg text-sm font-semibold text-sky-100 hover:bg-sky-800 transition';
+            document.getElementById('btn-tab-crm').className = 'px-4 py-2 rounded-lg text-sm font-semibold text-sky-100 hover:bg-sky-800 transition';
+            document.getElementById('btn-tab-cloud').className = 'px-4 py-2 rounded-lg text-sm font-semibold text-sky-100 hover:bg-sky-800 transition';
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-sky-900 shadow';
+
+            if (tabId === 'tab-crm') {
+                loadLeads();
+                loadStats();
+            }
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            appendMessage('client', msg);
+            input.value = '';
+
+            await sendMessageToServer(msg);
+        }
+
+        function sendQuickMessage(text) {
+            document.getElementById('chat-input').value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        async function sendMessageToServer(userMessage) {
+            const btn = document.getElementById('btn-send');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: currentSessionId,
+                        message: userMessage,
+                        channel: 'web'
+                    })
+                });
+
+                const data = await res.json();
+                
+                // Procesar respuestas de agentes
+                if (data.messages && data.messages.length > 0) {
+                    for (let m of data.messages) {
+                        appendMessage(m.agent, m.text);
+                    }
+                }
+
+                // Actualizar estado del agente activo
+                updateAgentUI(data.current_agent);
+
+                // Si se actualizó el CRM o vino ficha, renderizarla
+                if (data.crm_sheet) {
+                    document.getElementById('crm-box').innerText = data.crm_sheet;
+                    document.getElementById('crm-status-pill').className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+                    document.getElementById('crm-status-pill').innerText = data.lead ? data.lead.status : 'Ficha Consolidada';
+                }
+
+                // Registrar evento en la trazabilidad interna
+                if (data.crm_updated) {
+                    addInternalEvent('HANDOVER / CRM SYNC', 'Ficha consolidada exitosamente en la base de datos sin duplicados.');
+                }
+
+            } catch (err) {
+                console.error(err);
+                appendMessage('system', 'Error al comunicar con el servidor.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Enviar</span><i class="fa-solid fa-paper-plane ml-2"></i>';
+            }
+        }
+
+        function updateAgentUI(agent) {
+            currentAgent = agent;
+            const nameEl = document.getElementById('agent-display-name');
+            const badgeEl = document.getElementById('agent-badge');
+            const stepCentralizer = document.getElementById('step-centralizer');
+            const stepCrm = document.getElementById('step-crm');
+            const stepJose = document.getElementById('step-jose');
+
+            if (agent === 'jose') {
+                nameEl.innerText = 'José (Servicio Técnico)';
+                badgeEl.innerText = 'Agendamiento & Visitas';
+                badgeEl.className = 'text-xs px-2 py-0.5 rounded-full bg-cyan-700 text-cyan-100 font-medium';
+                
+                stepCentralizer.className = 'text-slate-400';
+                stepCrm.className = 'text-emerald-700 font-bold';
+                stepJose.className = 'font-bold text-cyan-700';
+                addInternalEvent('TRASPASO A JOSÉ', 'Centralizador completó filtro y pasó la conversación a José.');
+            } else {
+                nameEl.innerText = 'Agente Centralizador';
+                badgeEl.innerText = 'Filtro & Captura';
+                badgeEl.className = 'text-xs px-2 py-0.5 rounded-full bg-emerald-700 text-emerald-100 font-medium';
+                
+                stepCentralizer.className = 'font-bold text-sky-700';
+                stepCrm.className = 'text-slate-400';
+                stepJose.className = 'text-slate-400';
+            }
+        }
+
+        function appendMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const div = document.createElement('div');
+
+            if (sender === 'client') {
+                div.className = 'flex justify-end';
+                div.innerHTML = `
+                    <div class="chat-bubble-client shadow px-4 py-2.5 max-w-[85%] text-slate-800 text-sm">
+                        <div class="text-[11px] font-bold text-emerald-800 mb-0.5">Tú (Cliente)</div>
+                        ${escapeHtml(text)}
+                        <div class="text-[10px] text-slate-500 text-right mt-1">${now}</div>
+                    </div>
+                `;
+            } else {
+                const isJose = sender === 'jose';
+                const senderTitle = isJose ? 'José (Servicio Técnico)' : 'Agente Centralizador';
+                const titleColor = isJose ? 'text-cyan-700' : 'text-sky-700';
+
+                div.className = 'flex justify-start';
+                div.innerHTML = `
+                    <div class="chat-bubble-agent shadow px-4 py-2.5 max-w-[85%] text-slate-800 text-sm">
+                        <div class="text-[11px] font-bold ${titleColor} mb-0.5">${senderTitle}</div>
+                        ${escapeHtml(text)}
+                        <div class="text-[10px] text-slate-400 text-right mt-1">${now}</div>
+                    </div>
+                `;
+            }
+
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addInternalEvent(title, detail) {
+            const container = document.getElementById('events-container');
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const item = document.createElement('div');
+            item.className = 'bg-slate-50 border-l-4 border-purple-500 p-2.5 rounded shadow-sm text-slate-700';
+            item.innerHTML = `
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-purple-800 text-[11px]">${title}</span>
+                    <span class="text-[10px] text-slate-400">${now}</span>
+                </div>
+                <div class="text-[11px] text-slate-600">${escapeHtml(detail)}</div>
+            `;
+            container.prepend(item);
+        }
+
+        async function resetChat() {
+            if (!confirm('Deseas reiniciar la conversación de prueba?')) return;
+            try {
+                await fetch('/api/chat/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: currentSessionId })
+                });
+            } catch (e) {}
+
+            currentSessionId = 'session_' + Math.random().toString(36).substring(2, 10);
+            document.getElementById('chat-messages').innerHTML = `
+                <div class="flex justify-start">
+                    <div class="chat-bubble-agent shadow px-4 py-2.5 max-w-[85%] text-slate-800 text-sm">
+                        <div class="text-[11px] font-bold text-sky-700 mb-0.5">Agente Centralizador</div>
+                        Hola, bienvenido a Multiservicios y soluciones JM. Qué servicio de aire acondicionado necesitas hoy?
+                        <div class="text-[10px] text-slate-400 text-right mt-1">12:00</div>
+                    </div>
+                </div>
+            `;
+            updateAgentUI('centralizer');
+            document.getElementById('crm-box').innerText = `- Cliente: Esperando identificación...
+- Teléfono/WhatsApp: Pendiente
+- Correo: Pendiente
+- Dirección del servicio: Pendiente
+- Servicio / Requerimiento: Pendiente
+- Fecha del servicio: Pendiente por agendar con José
+- Hora del servicio: Pendiente por agendar con José
+- Reporte de José: En espera de visita técnica
+- Estatus del lead/servicio: En proceso de captura`;
+            document.getElementById('crm-status-pill').className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
+            document.getElementById('crm-status-pill').innerText = 'Esperando datos';
+        }
+
+        async function loadLeads() {
+            const search = document.getElementById('crm-search-input').value;
+            const status = document.getElementById('crm-filter-status').value;
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+
+            try {
+                const res = await fetch('/api/leads?' + params.toString());
+                const leads = await res.json();
+                const tbody = document.getElementById('leads-table-body');
+                tbody.innerHTML = '';
+
+                if (leads.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-slate-400">No hay registros con estos criterios.</td></tr>`;
+                    return;
+                }
+
+                for (let l of leads) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition';
+                    tr.innerHTML = `
+                        <td class="p-3 font-semibold text-slate-700">#${l.id}</td>
+                        <td class="p-3 font-bold text-slate-800">${escapeHtml(l.name || 'N/A')}</td>
+                        <td class="p-3"><a href="https://wa.me/${(l.phone||'').replace(/\D/g,'')}" target="_blank" class="text-emerald-700 hover:underline font-medium"><i class="fa-brands fa-whatsapp"></i> ${escapeHtml(l.phone || 'N/A')}</a></td>
+                        <td class="p-3 text-slate-500">${escapeHtml(l.email || 'N/A')}</td>
+                        <td class="p-3 max-w-[180px] truncate" title="${escapeHtml(l.address || '')}">${escapeHtml(l.address || 'N/A')}</td>
+                        <td class="p-3 max-w-[180px] truncate" title="${escapeHtml(l.service_request || '')}">${escapeHtml(l.service_request || 'N/A')}</td>
+                        <td class="p-3 font-medium text-sky-800">${escapeHtml(l.service_date || 'Pendiente')} • ${escapeHtml(l.service_time || '')}</td>
+                        <td class="p-3 max-w-[200px] truncate text-slate-500" title="${escapeHtml(l.jose_report || '')}">${escapeHtml(l.jose_report || 'N/A')}</td>
+                        <td class="p-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadgeClass(l.status)}">
+                                ${escapeHtml(l.status)}
+                            </span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <button onclick="alert('FICHA CRM OFICIAL:\\n\\n' + decodeURIComponent('${encodeURIComponent(
+                                '- Cliente: ' + (l.name||'') + '\\n' +
+                                '- Teléfono/WhatsApp: ' + (l.phone||'') + '\\n' +
+                                '- Correo: ' + (l.email||'') + '\\n' +
+                                '- Dirección del servicio: ' + (l.address||'') + '\\n' +
+                                '- Servicio / Requerimiento: ' + (l.service_request||'') + '\\n' +
+                                '- Fecha del servicio: ' + (l.service_date||'Pendiente por agendar con José') + '\\n' +
+                                '- Hora del servicio: ' + (l.service_time||'Pendiente por agendar con José') + '\\n' +
+                                '- Reporte de José: ' + (l.jose_report||'') + '\\n' +
+                                '- Estatus del lead/servicio: ' + (l.status||'')
+                            )}'))" class="bg-sky-100 hover:bg-sky-200 text-sky-800 px-2 py-1 rounded text-xs">
+                                <i class="fa-solid fa-eye"></i> Ficha
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/leads/stats');
+                const stats = await res.json();
+                document.getElementById('stat-total').innerText = stats.total_leads;
+                document.getElementById('stat-calificados').innerText = stats.calificados;
+                document.getElementById('stat-agendados').innerText = stats.agendados;
+                document.getElementById('stat-en-proceso').innerText = stats.en_proceso;
+                document.getElementById('stat-tasa').innerText = stats.conversion_rate + '%';
+            } catch (e) {}
+        }
+
+        function getStatusBadgeClass(status) {
+            if (status === 'Agendado') return 'bg-emerald-100 text-emerald-800';
+            if (status === 'Nuevo calificado') return 'bg-blue-100 text-blue-800';
+            if (status === 'En proceso') return 'bg-amber-100 text-amber-800';
+            if (status === 'Completado') return 'bg-purple-100 text-purple-800';
+            return 'bg-slate-100 text-slate-700';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>

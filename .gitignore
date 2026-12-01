@@ -1,0 +1,21 @@
+# Entorno y secretos (NUNCA subir a GitHub)
+.env
+*.env.local
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Logs y temporales
+*.log
+.DS_Store
+Thumbs.db

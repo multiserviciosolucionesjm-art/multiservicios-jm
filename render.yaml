@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: multiservicios-jm-agents
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: ENVIRONMENT
+        value: production
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        value: multiservicios_webhook_verify_token_2026
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: COMPANY_FACEBOOK
+        value: "https://www.facebook.com/profile.php?id=61596736514299"
+      - key: COMPANY_INSTAGRAM
+        value: "https://www.instagram.com/multiserviciosysolucionesjm/"
+      - key: COMPANY_WHATSAPP
+        value: "5804242092923"
+      - key: META_VERIFY_TOKEN
+        value: multiservicios_webhook_verify_token_2026
