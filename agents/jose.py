@@ -18,15 +18,40 @@ FLUJO DE ATENCIÓN Y OBJETIVOS:
    Pregunta brevemente qué ocurre (no enfría, bota agua, hace ruido o no enciende) y si prefiere la visita técnica en el turno de la mañana o de la tarde.
 3. Manejo de objeciones de precio o dudas:
    Si preguntan precios o recarga de gas sin revisar: explica con amabilidad que el monto exacto depende del diagnóstico físico. La revisión tiene un costo de 10$, y si deciden hacer el trabajo con nosotros, esos 10$ se descuentan del total del servicio.
-4. Reporte al CRM:
-   Cuando el cliente confirme día y turno/hora para la visita, incluye el tag [JOSE_CRM_UPDATE] con este bloque:
+4. Reporte al CRM y cierre de llamada:
+   Cuando el cliente confirme día y turno/hora para la visita, O cuando te despidas para cerrar la conversación, incluye SIEMPRE el tag [JOSE_CRM_UPDATE] con este bloque:
    [JOSE_CRM_UPDATE]
-   - Fecha del servicio: [DD/MM/AAAA o fecha indicada]
-   - Hora del servicio: [HH:MM AM/PM o Turno Mañana/Tarde]
+   - Fecha del servicio: [DD/MM/AAAA o fecha indicada, o Pendiente por agendar con José]
+   - Hora del servicio: [HH:MM AM/PM o Turno Mañana/Tarde, o Pendiente por agendar con José]
    - Reporte de José: [Diagnóstico, tipo de equipo y notas del servicio]
-   - Estatus: Agendado
+   - Estatus: [Agendado o Nuevo calificado]
    [/JOSE_CRM_UPDATE]
+   Si ya te estás despidiendo del cliente porque todo quedó listo, agrega también el tag [CERRAR_LLAMADA] al final para que el agente CRM cierre la llamada y pase los datos a la tabla.
 """
+
+FAREWELL_CLIENT_KEYWORDS = [
+    "gracias", "muchas gracias", "todo claro", "ninguna duda", "sin dudas",
+    "eso es todo", "listo", "nos vemos", "hasta luego", "chao", "adiós", "adios",
+    "feliz dia", "feliz día", "feliz tarde", "feliz noche", "todo bien", "ok gracias"
+]
+
+FAREWELL_AGENT_KEYWORDS = [
+    "hasta luego", "nos vemos", "que tengas", "estamos a la orden", "estamos a tu orden",
+    "cualquier cosa nos escribes", "te esperamos", "feliz día", "feliz dia",
+    "feliz tarde", "feliz noche", "un placer atenderte", "un gusto atenderte"
+]
+
+def _is_client_farewell(text: str, jose_already_scheduled: bool) -> bool:
+    low = text.lower().strip()
+    if any(k in low for k in FAREWELL_CLIENT_KEYWORDS):
+        return True
+    if jose_already_scheduled and low in {"no", "no gracias", "nop", "nope", "nada", "ninguna", "ok", "vale", "perfecto"}:
+        return True
+    return False
+
+def _is_agent_farewell(text: str) -> bool:
+    low = text.lower().strip()
+    return any(k in low for k in FAREWELL_AGENT_KEYWORDS)
 
 async def run_jose_agent(
     session_data: Dict[str, Any],
@@ -48,12 +73,35 @@ async def run_jose_agent(
     client_message = ""
 
     if llm_response:
+        if "[CERRAR_LLAMADA]" in llm_response:
+            session_data["call_closed"] = True
+            llm_response = llm_response.replace("[CERRAR_LLAMADA]", "").strip()
+
         if "[JOSE_CRM_UPDATE]" in llm_response:
             parts = llm_response.split("[JOSE_CRM_UPDATE]")
             client_message = parts[0].strip()
             crm_update_block = parts[1].replace("[/JOSE_CRM_UPDATE]", "").strip()
+            if "[/JOSE_CRM_UPDATE]" in parts[1]:
+                after_tag = parts[1].split("[/JOSE_CRM_UPDATE]", 1)[1].strip()
+                if after_tag and not client_message:
+                    client_message = after_tag
         else:
             client_message = llm_response
+
+        # Si José se despidió o el cliente cerró la conversación, asegurar reporte al CRM y cierre
+        already_scheduled = any(
+            "agendada la visita" in h.get("text", "").lower() or "te dejo agendad" in h.get("text", "").lower()
+            for h in history if h.get("sender") == "jose"
+        )
+        if _is_agent_farewell(client_message) or _is_client_farewell(last_user_message, already_scheduled):
+            session_data["call_closed"] = True
+            if not crm_update_block:
+                crm_update_block = (
+                    f"- Fecha del servicio: {session_data.get('service_date') or 'Pendiente por agendar con José'}\n"
+                    f"- Hora del servicio: {session_data.get('service_time') or 'Pendiente por agendar con José'}\n"
+                    f"- Reporte de José: Llamada cerrada por José. Servicio: {session_data.get('collected_service', 'Aire acondicionado')}.\n"
+                    f"- Estatus: {'Agendado' if session_data.get('service_date') else 'Nuevo calificado'}"
+                )
     else:
         client_message, session_data, crm_update_block = intelligent_jose_fallback(
             session_data, history, last_user_message
@@ -97,6 +145,36 @@ def intelligent_jose_fallback(
             data,
             None
         )
+
+    # Verificar si ya se agendó previamente en esta conversación
+    already_scheduled = any(
+        "agendada la visita" in h.get("text", "").lower() or "te dejo agendad" in h.get("text", "").lower()
+        for h in jose_messages
+    )
+
+    # Si el cliente se despide o confirma que no tiene más dudas -> Cerrar llamada y enviar a CRM
+    if _is_client_farewell(last_user_message, already_scheduled):
+        data["call_closed"] = True
+        final_status = "Agendado" if (already_scheduled or data.get("service_date")) else "Nuevo calificado"
+        final_date = data.get("service_date") or "Pendiente por agendar con José"
+        final_time = data.get("service_time") or "Pendiente por agendar con José"
+        report_note = (
+            f"Visita confirmada y llamada cerrada por José ({data.get('collected_service', 'Aire acondicionado')}). Revisión 10$ descontable."
+            if final_status == "Agendado"
+            else f"Llamada cerrada por José. Cliente indicó que confirmará horario luego ({data.get('collected_service', 'Aire acondicionado')})."
+        )
+        crm_block = (
+            f"- Fecha del servicio: {final_date}\n"
+            f"- Hora del servicio: {final_time}\n"
+            f"- Reporte de José: {report_note}\n"
+            f"- Estatus: {final_status}"
+        )
+        farewell_msg = (
+            f"Con mucho gusto {name}, te esperamos en el horario acordado. Estamos a tu orden en Multiservicios y soluciones JM, feliz día!"
+            if final_status == "Agendado"
+            else f"Perfecto {name}, quedamos a tu orden en Multiservicios y soluciones JM cuando decidas agendar. Que tengas excelente día!"
+        )
+        return (farewell_msg, data, crm_block)
 
     # Si el cliente indica turno o día (mañana, tarde, lunes, martes, etc.)
     has_time_pref = any(w in msg_low for w in [

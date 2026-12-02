@@ -131,13 +131,13 @@ class CRMAgent:
         report = data.get("reporte de jose") or data.get("reporte") or data.get("diagnostico")
         status = data.get("estatus") or data.get("estado") or "Agendado"
 
-        if date:
+        if date and not ("pendiente" in date.lower() and lead.service_date and "pendiente" not in lead.service_date.lower()):
             lead.service_date = date
-        if time_slot:
+        if time_slot and not ("pendiente" in time_slot.lower() and lead.service_time and "pendiente" not in lead.service_time.lower()):
             lead.service_time = time_slot
         if report:
             lead.jose_report = report
-        if status:
+        if status and not (status.lower() == "nuevo calificado" and lead.status == "Agendado"):
             lead.status = status
 
         lead.updated_at = datetime.datetime.utcnow()

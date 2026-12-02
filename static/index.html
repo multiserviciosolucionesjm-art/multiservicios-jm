@@ -137,6 +137,9 @@
                     <button onclick="sendQuickMessage('Prefiero el turno de la tarde para el viernes')" class="bg-white hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border text-[11px]">
                         5. "Agendar turno tarde"
                     </button>
+                    <button onclick="sendQuickMessage('No, muchas gracias, todo claro')" class="bg-white hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border text-[11px]">
+                        6. "Despedirse y cerrar"
+                    </button>
                 </div>
 
                 <!-- CAMPO DE ENTRADA -->
@@ -486,7 +489,13 @@ WHATSAPP_PHONE_NUMBER_ID=tu_phone_number_id
 
                 // Registrar evento en la trazabilidad interna
                 if (data.crm_updated) {
-                    addInternalEvent('HANDOVER / CRM SYNC', 'Ficha consolidada exitosamente en la base de datos sin duplicados.');
+                    addInternalEvent('HANDOVER / CRM SYNC', 'Ficha consolidada exitosamente en la tabla de datos sin duplicados.');
+                    loadLeads();
+                    loadStats();
+                }
+
+                if (data.call_closed) {
+                    addInternalEvent('LLAMADA CERRADA -> CRM', 'José se despidió, cerró la llamada y pasó el registro final a la Tabla de Datos CRM.');
                 }
 
             } catch (err) {
@@ -506,7 +515,15 @@ WHATSAPP_PHONE_NUMBER_ID=tu_phone_number_id
             const stepCrm = document.getElementById('step-crm');
             const stepJose = document.getElementById('step-jose');
 
-            if (agent === 'jose') {
+            if (agent === 'completed') {
+                nameEl.innerText = 'Llamada Cerrada (José)';
+                badgeEl.innerText = 'Guardado en Tabla CRM';
+                badgeEl.className = 'text-xs px-2 py-0.5 rounded-full bg-purple-700 text-purple-100 font-medium';
+
+                stepCentralizer.className = 'text-emerald-700 font-bold';
+                stepCrm.className = 'text-emerald-700 font-bold';
+                stepJose.className = 'text-emerald-700 font-bold';
+            } else if (agent === 'jose') {
                 nameEl.innerText = 'José (Servicio Técnico)';
                 badgeEl.innerText = 'Agendamiento & Visitas';
                 badgeEl.className = 'text-xs px-2 py-0.5 rounded-full bg-cyan-700 text-cyan-100 font-medium';
