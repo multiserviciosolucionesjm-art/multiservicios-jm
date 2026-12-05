@@ -1,12 +1,15 @@
 import os
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from app.database import init_db
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from app.database import init_db, get_db
 from app.routers import chat, crm, webhooks
-from app.config import PORT, HOST
+from app.config import PORT, HOST, ALLOWED_ORIGINS
+from app.security import verify_admin_access
 
 app = FastAPI(
     title="Multiservicios y Soluciones JM - Sistema Multi-Agente 24/7",
@@ -14,13 +17,14 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# Habilitar CORS
+# Habilitar CORS restringido a orígenes configurados
+allow_all = "*" in ALLOWED_ORIGINS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=not allow_all,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-API-Key"],
 )
 
 # Inicializar Base de Datos en el arranque
@@ -46,13 +50,24 @@ async def serve_index():
     return {"message": "Multiservicios y Soluciones JM API en línea 24/7"}
 
 @app.get("/health", tags=["Health"])
-def health_check():
+def health_check(db: Session = Depends(get_db)):
     """Endpoint de salud para monitores 24/7 de la nube (Render, Railway, Fly.io)"""
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Base de datos no disponible: {exc}")
     return {
         "status": "healthy",
+        "database": "connected",
         "service": "Multiservicios y Soluciones JM Multi-Agent System",
         "version": "2.0.0"
     }
+
+@app.get("/api/auth/verify", tags=["Auth"])
+def verify_auth(_: str = Depends(verify_admin_access)):
+    """Verifica si la clave de administrador es válida para acceder al CRM"""
+    return {"authenticated": True}
+
 
 @app.get("/api/company", tags=["Company"])
 def get_company_info():

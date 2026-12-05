@@ -6,6 +6,7 @@ from app.agents.centralizer import run_centralizer_agent
 from app.agents.jose import run_jose_agent
 from app.agents.crm import CRMAgent
 from app.agents.base import sanitize_response
+from app.notifications import notify_new_booking
 
 logger = logging.getLogger("multiservicios_jm")
 
@@ -46,12 +47,12 @@ class MultiAgentOrchestrator:
         db.add(client_msg_record)
         db.commit()
 
-        # 3. Cargar historial
+        # 3. Cargar historial reciente (últimos 20 mensajes para mantener contexto acotado)
         history_records = db.query(ChatMessage).filter(
             ChatMessage.session_id == session_id
         ).order_by(ChatMessage.timestamp.asc()).all()
 
-        history = [{"sender": m.sender, "text": m.text} for m in history_records]
+        history = [{"sender": m.sender, "text": m.text} for m in history_records[-20:]]
 
         # Estructura de estado acumulado
         session_data = {
@@ -64,11 +65,21 @@ class MultiAgentOrchestrator:
             "lead_id": session.lead_id
         }
 
+        # Si ya hay lead en BD, cargar su fecha/hora actuales en session_data
+        if session.lead_id:
+            existing_lead = db.query(ClientLead).filter(ClientLead.id == session.lead_id).first()
+            if existing_lead:
+                if existing_lead.service_date and "pendiente" not in existing_lead.service_date.lower():
+                    session_data["service_date"] = existing_lead.service_date
+                if existing_lead.service_time and "pendiente" not in existing_lead.service_time.lower():
+                    session_data["service_time"] = existing_lead.service_time
+
         response_payload = {
             "session_id": session_id,
             "current_agent": session.current_agent,
             "messages": [],
             "crm_updated": False,
+            "call_closed": False,
             "lead": None
         }
 
@@ -136,8 +147,13 @@ class MultiAgentOrchestrator:
                     "text": jose_welcome
                 })
 
-        # 5. Flujo con AGENTE JOSÉ
-        elif session.current_agent == "jose":
+        # 5. Flujo con AGENTE JOSÉ (incluye reapertura si la llamada estaba cerrada)
+        elif session.current_agent in ("jose", "completed"):
+            if session.current_agent == "completed":
+                session.current_agent = "jose"
+                db.commit()
+                response_payload["current_agent"] = "jose"
+
             agent_text, updated_data, crm_update_block = await run_jose_agent(
                 session_data=session_data,
                 history=history,
@@ -158,13 +174,36 @@ class MultiAgentOrchestrator:
                 "text": agent_text
             })
 
-            # ¿José envió reporte/agendamiento al CRM?
-            if crm_update_block and session.lead_id:
+            # ¿José envió reporte/agendamiento al CRM o cerró la llamada?
+            if (crm_update_block or updated_data.get("call_closed")) and session.lead_id:
+                if not crm_update_block:
+                    crm_update_block = (
+                        f"- Fecha del servicio: {updated_data.get('service_date') or 'Pendiente por agendar con José'}\n"
+                        f"- Hora del servicio: {updated_data.get('service_time') or 'Pendiente por agendar con José'}\n"
+                        f"- Reporte de José: Llamada cerrada por José.\n"
+                        f"- Estatus: {'Agendado' if updated_data.get('service_date') else 'Nuevo calificado'}"
+                    )
+
                 lead = CRMAgent.process_jose_update(db, session.lead_id, crm_update_block)
                 if lead:
                     response_payload["crm_updated"] = True
                     response_payload["lead"] = lead.to_dict()
                     response_payload["crm_sheet"] = lead.to_crm_format()
+                    if lead.status == "Agendado":
+                        await notify_new_booking(lead)
+
+            if updated_data.get("call_closed"):
+                session.current_agent = "completed"
+                db.add(CRMEvent(
+                    lead_id=session.lead_id,
+                    event_type="CALL_CLOSED_BY_JOSE",
+                    source_agent="jose",
+                    target_agent="crm",
+                    payload=f"Llamada cerrada con el cliente. Ficha consolidada en tabla CRM (Lead #{session.lead_id})."
+                ))
+                db.commit()
+                response_payload["current_agent"] = "completed"
+                response_payload["call_closed"] = True
 
         # Si ya hay lead asociado, adjuntar su estado actual al retorno
         if session.lead_id and not response_payload["lead"]:

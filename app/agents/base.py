@@ -38,7 +38,7 @@ def sanitize_response(text: str, max_words: int = 45) -> str:
     # Asegurar una sola pregunta si hay más de una acumulada
     sentences = re.split(r"(?<=[?.!])\s+", cleaned)
     questions = [s for s in sentences if "?" in s]
-    if len(questions) > 2:
+    if len(questions) > 1:
         # conservar solo la última pregunta relevante
         non_questions = [s for s in sentences if "?" not in s]
         cleaned = " ".join(non_questions + [questions[-1]])

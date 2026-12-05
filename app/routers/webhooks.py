@@ -1,3 +1,4 @@
+import json
 import logging
 import httpx
 from fastapi import APIRouter, Request, Response, Depends, Query, HTTPException
@@ -10,6 +11,7 @@ from app.config import (
     TELEGRAM_BOT_TOKEN
 )
 from app.agents.orchestrator import MultiAgentOrchestrator
+from app.security import verify_meta_signature, verify_telegram_secret
 
 logger = logging.getLogger("multiservicios_jm")
 router = APIRouter(prefix="/api/webhook", tags=["Webhooks"])
@@ -35,11 +37,16 @@ async def receive_whatsapp_message(request: Request, db: Session = Depends(get_d
     """
     Recibe mensajes entrantes de clientes a través de WhatsApp Cloud API (Meta).
     """
+    raw_body = await verify_meta_signature(request)
     try:
-        data = await request.json()
-        entry = data.get("entry", [])[0]
-        changes = entry.get("changes", [])[0]
-        value = changes.get("value", {})
+        data = json.loads(raw_body)
+        entries = data.get("entry", [])
+        if not entries:
+            return {"status": "no_entries"}
+        changes = entries[0].get("changes", [])
+        if not changes:
+            return {"status": "no_changes"}
+        value = changes[0].get("value", {})
         messages = value.get("messages", [])
 
         if not messages:
@@ -104,6 +111,7 @@ async def send_whatsapp_message(to_phone: str, text: str):
 # 3. WEBHOOK PARA TELEGRAM (OPCIONAL)
 @router.post("/telegram")
 async def receive_telegram_message(request: Request, db: Session = Depends(get_db)):
+    verify_telegram_secret(request)
     try:
         data = await request.json()
         message = data.get("message", {})
@@ -151,8 +159,9 @@ def verify_facebook_webhook(
 async def receive_facebook_message(request: Request, db: Session = Depends(get_db)):
     """Recibe mensajes entrantes de clientes desde la página de Facebook"""
     from app.config import META_PAGE_ACCESS_TOKEN
+    raw_body = await verify_meta_signature(request)
     try:
-        data = await request.json()
+        data = json.loads(raw_body)
         if data.get("object") != "page":
             return {"status": "ignored_non_page"}
 
@@ -201,8 +210,10 @@ def verify_instagram_webhook(
 async def receive_instagram_message(request: Request, db: Session = Depends(get_db)):
     """Recibe mensajes directos (DMs) entrantes de Instagram de clientes"""
     from app.config import INSTAGRAM_PAGE_ACCESS_TOKEN
+    raw_body = await verify_meta_signature(request)
     try:
-        data = await request.json()
+        data = json.loads(raw_body)
+        logger.info(f"Webhook Instagram recibido: {data}")
         # Instagram envía object='instagram'
         for entry in data.get("entry", []):
             for messaging_event in entry.get("messaging", []):
@@ -224,6 +235,8 @@ async def receive_instagram_message(request: Request, db: Session = Depends(get_
                 if INSTAGRAM_PAGE_ACCESS_TOKEN:
                     for m in result.get("messages", []):
                         await send_meta_page_message(sender_id, m["text"], INSTAGRAM_PAGE_ACCESS_TOKEN)
+                else:
+                    logger.warning("INSTAGRAM_PAGE_ACCESS_TOKEN no configurado en variables de entorno.")
 
         return {"status": "ok"}
     except Exception as e:
@@ -231,16 +244,24 @@ async def receive_instagram_message(request: Request, db: Session = Depends(get_
         return {"status": "error", "detail": str(e)}
 
 async def send_meta_page_message(recipient_id: str, text: str, access_token: str):
-    """Envía un mensaje saliente a través de Meta Graph API para Messenger o Instagram Direct"""
-    url = "https://graph.facebook.com/v19.0/me/messages"
-    params = {"access_token": access_token}
+    """Envía un mensaje saliente a través de Meta Graph API (Facebook Page o Instagram Login)"""
+    # Si el token empieza con 'IG', corresponde a la nueva API de Instagram Login
+    if access_token.strip().startswith("IG"):
+        url = "https://graph.instagram.com/v21.0/me/messages"
+        headers = {"Authorization": f"Bearer {access_token.strip()}", "Content-Type": "application/json"}
+        params = {}
+    else:
+        url = "https://graph.facebook.com/v19.0/me/messages"
+        headers = {"Content-Type": "application/json"}
+        params = {"access_token": access_token.strip()}
+
     payload = {
         "recipient": {"id": recipient_id},
         "message": {"text": text}
     }
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            res = await client.post(url, params=params, json=payload)
+            res = await client.post(url, params=params, headers=headers, json=payload)
             if res.status_code != 200:
                 logger.error(f"Error enviando mensaje por Meta Graph API ({res.status_code}): {res.text}")
     except Exception as e:

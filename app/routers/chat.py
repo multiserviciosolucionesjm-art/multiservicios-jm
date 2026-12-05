@@ -4,8 +4,13 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.database import get_db, ChatMessage, ConversationSession
 from app.agents.orchestrator import MultiAgentOrchestrator
+from app.security import verify_admin_access
 
-router = APIRouter(prefix="/api/chat", tags=["Chat"])
+router = APIRouter(
+    prefix="/api/chat",
+    tags=["Chat"],
+    dependencies=[Depends(verify_admin_access)],
+)
 
 class ChatRequest(BaseModel):
     session_id: str = None

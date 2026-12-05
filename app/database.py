@@ -1,10 +1,30 @@
 import datetime
+from pathlib import Path
 from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, ForeignKey, Index
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from app.config import DATABASE_URL
 
-connect_args = {"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+# Normalizar esquema postgres:// (usado por algunos proveedores cloud) a postgresql://
+db_url = DATABASE_URL
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+
+is_sqlite = db_url.startswith("sqlite")
+if is_sqlite:
+    # Asegurar que el directorio padre exista si se usa ruta de archivo SQLite
+    sqlite_path = db_url.replace("sqlite:///", "", 1)
+    if sqlite_path and sqlite_path != ":memory:":
+        try:
+            Path(sqlite_path).parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+
+connect_args = {"check_same_thread": False} if is_sqlite else {}
+engine_kwargs = {"connect_args": connect_args, "pool_pre_ping": True}
+if not is_sqlite:
+    engine_kwargs.update({"pool_size": 5, "max_overflow": 10})
+
+engine = create_engine(db_url, **engine_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 

@@ -5,8 +5,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.database import get_db, ClientLead, CRMEvent
+from app.security import verify_admin_access
 
-router = APIRouter(prefix="/api/leads", tags=["CRM"])
+router = APIRouter(
+    prefix="/api/leads",
+    tags=["CRM"],
+    dependencies=[Depends(verify_admin_access)],
+)
 
 class LeadUpdateRequest(BaseModel):
     status: Optional[str] = None
