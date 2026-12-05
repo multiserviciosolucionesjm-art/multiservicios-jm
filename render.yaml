@@ -1,3 +1,10 @@
+databases:
+  - name: multiservicios-jm-db
+    plan: free
+    region: oregon
+    databaseName: multiservicios_jm
+    user: multiservicios_user
+
 services:
   - type: web
     name: multiservicios-jm-agents
@@ -12,6 +19,14 @@ services:
         value: 10000
       - key: ENVIRONMENT
         value: production
+      - key: ADMIN_API_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: multiservicios-jm-db
+          property: connectionString
       - key: LLM_PROVIDER
         value: gemini
       - key: GEMINI_API_KEY
@@ -21,6 +36,8 @@ services:
       - key: WHATSAPP_ACCESS_TOKEN
         sync: false
       - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: META_APP_SECRET
         sync: false
       - key: COMPANY_FACEBOOK
         value: "https://www.facebook.com/profile.php?id=61596736514299"

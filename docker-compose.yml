@@ -13,13 +13,16 @@ services:
       - PORT=8000
       - HOST=0.0.0.0
       - ENVIRONMENT=production
-      - LLM_PROVIDER=gemini
+      - ADMIN_API_KEY=${ADMIN_API_KEY:?Configura ADMIN_API_KEY en tu entorno}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8000}
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - GEMINI_MODEL=gemini-2.0-flash
-      - DATABASE_URL=sqlite:////app/data/crm_multiservicios.db
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/crm_multiservicios.db}
       - WHATSAPP_VERIFY_TOKEN=${WHATSAPP_VERIFY_TOKEN:-multiservicios_webhook_verify_token_2026}
       - WHATSAPP_ACCESS_TOKEN=${WHATSAPP_ACCESS_TOKEN:-}
       - WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID:-}
+      - META_APP_SECRET=${META_APP_SECRET:-}
     volumes:
       - crm_data:/app/data
 

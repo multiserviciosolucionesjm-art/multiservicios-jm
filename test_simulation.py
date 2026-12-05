@@ -25,7 +25,8 @@ async def run_test():
         "Me llamo Andrés Bello, mi número es 04147778899, mi correo es andres@gmail.com y vivo en Av Francisco de Miranda Edif Centro Plaza",
         "Sí, todos mis datos están correctos",
         "Es un aire split de 18000 BTU que no está enfriando nada, solo bota aire como ventilador. Cuánto me cuesta la revisión?",
-        "Perfecto, me parece muy bien. Me sirve el turno de la tarde para este viernes"
+        "Perfecto, me parece muy bien. Me sirve el turno de la tarde para este viernes",
+        "No, muchas gracias, todo claro, nos vemos el viernes"
     ]
 
     for turn, user_msg in enumerate(dialogue, 1):
@@ -45,6 +46,8 @@ async def run_test():
         if result.get("crm_updated"):
             print("\n>>> [SISTEMA CRM]: Ficha consolidada actualizada:")
             print(result.get("crm_sheet"))
+        if result.get("call_closed"):
+            print(f">>> [CIERRE DE LLAMADA]: Agente={result.get('current_agent')}, call_closed={result.get('call_closed')}")
 
     # Inspeccionar ficha final en base de datos
     lead = db.query(ClientLead).filter(ClientLead.phone.ilike("%04147778899%")).first()
